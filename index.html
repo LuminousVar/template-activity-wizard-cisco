@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab Konfigurasi - Rapid PVST+</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        line-height: 1.6;
+        margin: 0;
+        padding: 20px;
+        background-color: #f4f4f4;
+        color: #333;
+      }
+      .container {
+        max-width: 800px;
+        margin: auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      h1,
+      h2,
+      h3 {
+        color: #0056b3;
+      }
+      h1 {
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+      h2 {
+        margin-top: 40px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        margin-bottom: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+      }
+      th {
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+      }
+      tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+      code {
+        background-color: #e9ecef;
+        padding: 3px 6px;
+        border-radius: 4px;
+        font-family: "Courier New", Courier, monospace;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Lab Konfigurasi - Rapid Per-VLAN Spanning Tree (PVST+)</h1>
+      <p>
+        Anda ditugaskan untuk mengkonfigurasi Spanning Tree Protocol pada
+        jaringan yang memiliki link redundan. Tujuannya adalah untuk mencegah
+        terjadinya <strong>switching loop</strong> sambil mengoptimalkan jalur
+        lalu lintas untuk setiap VLAN secara terpisah.
+      </p>
+
+      <h3>Tabel IP Address</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Device</th>
+            <th>VLAN</th>
+            <th>IP Address</th>
+            <th>Subnet Mask</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PC10, PC11, PC12</td>
+            <td>10</td>
+            <td>192.168.10.x</td>
+            <td>255.255.255.0</td>
+          </tr>
+          <tr>
+            <td>PC20, PC21, PC22</td>
+            <td>20</td>
+            <td>192.168.20.x</td>
+            <td>255.255.255.0</td>
+          </tr>
+          <tr>
+            <td>PC30, PC31, PC32, PC33</td>
+            <td>30</td>
+            <td>192.168.30.x</td>
+            <td>255.255.255.0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Tujuan (Objectives):</h2>
+      <ul>
+        <li>Mengkonfigurasi VLAN dan hostname pada tiga switch.</li>
+        <li>Mengkonfigurasi link antar-switch sebagai Trunk 802.1Q.</li>
+        <li>
+          Memahami fungsi Spanning Tree Protocol dalam mencegah
+          <strong>loop</strong>.
+        </li>
+        <li>
+          Mengkonfigurasi mode Spanning Tree menjadi
+          <strong>Rapid PVST+</strong>.
+        </li>
+        <li>
+          Memanipulasi pemilihan <strong>Root Bridge</strong> untuk setiap VLAN
+          secara spesifik.
+        </li>
+        <li>
+          Memverifikasi status Spanning Tree menggunakan perintah
+          <code>show</code>.
+        </li>
+      </ul>
+
+      <h2>Skenario:</h2>
+      <p>
+        Sebagai seorang Network Engineer, Anda telah merancang sebuah jaringan
+        switch yang redundan dengan membuat topologi segitiga (loop fisik) untuk
+        keandalan. Namun, loop ini dapat menyebabkan
+        <strong>broadcast storm</strong> dan ketidakstabilan MAC address table.
+        Tugas Anda adalah mengimplementasikan Rapid PVST+ untuk mengelola loop
+        ini. Selain itu, Anda harus mengoptimalkan jaringan dengan menentukan
+        switch mana yang menjadi pusat (Root Bridge) untuk lalu lintas VLAN 10,
+        20, dan 30 secara terpisah untuk menyeimbangkan beban.
+      </p>
+
+      <h2>Instruksi:</h2>
+
+      <h3>Tahap 1: Konfigurasi Dasar (VLAN, Access, dan Trunk)</h3>
+      <p>
+        Lakukan konfigurasi berikut pada ketiga switch (Switch1, Switch2,
+        Switch3).
+      </p>
+      <ul>
+        <li>
+          <strong>Konfigurasi Dasar:</strong>
+          <ul>
+            <li>
+              Set hostname menjadi <code>Switch1</code>, <code>Switch2</code>,
+              dan <code>Switch3</code>.
+            </li>
+            <li>Buat VLAN 10, 20, dan 30 pada ketiga switch.</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Konfigurasi Port Akses:</strong>
+          <ul>
+            <li>
+              Masukkan port yang terhubung ke PC ke VLAN yang sesuai (mode
+              akses) berdasarkan topologi.
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>Konfigurasi Trunk:</strong>
+          <ul>
+            <li>
+              Konfigurasikan semua link antar-switch (<code>Fa0/1</code>,
+              <code>Fa0/2</code>, <code>Fa0/3</code> pada setiap switch yang
+              relevan) sebagai <strong>Trunk</strong>.
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>Tahap 2: Konfigurasi Rapid PVST+</h3>
+      <p>
+        Pastikan mode STP adalah Rapid PVST+ dan konfigurasikan Root Bridge
+        sesuai tujuan.
+      </p>
+      <ul>
+        <li>
+          <strong>Set Mode Spanning Tree (di ketiga switch):</strong>
+          <ul>
+            <li>
+              Gunakan perintah <code>spanning-tree mode rapid-pvst</code>.
+            </li>
+          </ul>
+        </li>
+        <li>
+          <strong>Konfigurasi Root Bridge:</strong>
+          <ul>
+            <li>
+              Pada <strong>Switch1</strong>: Jadikan sebagai Root Bridge utama
+              untuk <strong>VLAN 10</strong>. <br /><code
+                >spanning-tree vlan 10 root primary</code
+              >
+            </li>
+            <li>
+              Pada <strong>Switch2</strong>: Jadikan sebagai Root Bridge utama
+              untuk <strong>VLAN 20</strong>. <br /><code
+                >spanning-tree vlan 20 root primary</code
+              >
+            </li>
+            <li>
+              Pada <strong>Switch3</strong>: Jadikan sebagai Root Bridge utama
+              untuk <strong>VLAN 30</strong>. <br /><code
+                >spanning-tree vlan 30 root primary</code
+              >
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>Tahap 3: Konfigurasi IP Host & Verifikasi</h3>
+      <ul>
+        <li>
+          Konfigurasikan alamat IP pada semua PC sesuai dengan segmen VLAN
+          masing-masing. (Contoh: PC10 menggunakan IP 192.168.10.10).
+        </li>
+        <li>
+          <strong>Verifikasi Spanning Tree:</strong>
+          <ul>
+            <li>
+              Pada <strong>Switch1</strong>, jalankan
+              <code>show spanning-tree vlan 10</code>. Pastikan output
+              menunjukkan "<strong>This bridge is the root</strong>".
+            </li>
+            <li>
+              Pada <strong>Switch2</strong>, jalankan
+              <code>show spanning-tree vlan 20</code>. Pastikan output
+              menunjukkan "<strong>This bridge is the root</strong>".
+            </li>
+            <li>
+              Pada <strong>Switch3</strong>, jalankan
+              <code>show spanning-tree vlan 30</code>. Pastikan output
+              menunjukkan "<strong>This bridge is the root</strong>".
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </body>
+</html>
